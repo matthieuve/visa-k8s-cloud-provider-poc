@@ -1,0 +1,16 @@
+variables:
+  BRANCH_TO_INCLUDE: "maxiv"
+  PIPELINES_FF_TOKENIZER: "true"
+ 
+
+stages:
+  - Build Images
+
+build-image:
+  stage: Build Images
+  trigger:
+    strategy: depend
+    include:
+      - project: kits-maxiv/kubernetes/k8s-gitlab-ci
+        ref: "0.7"
+        file: "Docker-build.gitlab-ci.yml"

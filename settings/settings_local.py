@@ -12,8 +12,8 @@ DJANGO_ENV = 'LOCAL'
 APP_HOST = 'http://localhost:8000'
 APP_NOTIFICATION_HOST = 'http://localhost:8000'
 
-EMAIL_HOST = ''
-EMAIL_PORT = '1025'
+EMAIL_HOST = 'smtp.maxiv.lu.se'
+EMAIL_PORT = '25'
 EMAIL_HOST_USER = None
 EMAIL_HOST_PASSWORD = None
 EMAIL_USE_TLS = False

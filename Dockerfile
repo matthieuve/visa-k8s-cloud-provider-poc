@@ -23,7 +23,7 @@ RUN apt-get update && apt-get install -y \
 SHELL ["/bin/bash", "-c"]
 
 # Set minimum TLS version to 1.0 so that it is insecure and connection with Alba SMTP server can be established
-RUN sed -i 's/TLSv1.2/TLSv1.0/g' /etc/ssl/openssl.cnf
+#RUN sed -i 's/TLSv1.2/TLSv1.0/g' /etc/ssl/openssl.cnf
 
 COPY requirements.txt /django/app/requirements.txt
 
@@ -46,18 +46,18 @@ COPY . /django/app
 
 # Logs and DB conf
 RUN mkdir /django/logs && mkdir -p /django/config/database
-COPY ./docker_db.cnf /django/config/database/my.cnf
-RUN chown 300 /django/config/database/my.cnf
+#COPY ./docker_db.cnf /django/config/database/my.cnf
+#RUN chown 300 /django/config/database/my.cnf
 
 # Email conf
-COPY ./email.json /django/config/email.json
+#COPY ./email.json /django/config/email.json
 
 # SSO conf
-COPY ./sso.json /django/config/sso.json
+#COPY ./sso.json /django/config/sso.json
 
 # Migrate schema and collect statics
-RUN python manage.py migrate --settings=$SETTINGS_FILE
-RUN python manage.py collectstatic --settings=$SETTINGS_FILE
+#RUN python manage.py migrate --settings=$SETTINGS_FILE
+#RUN python manage.py collectstatic --settings=$SETTINGS_FILE
 
 COPY ./uwsgi.ini /django/app/uwsgi.ini
 
