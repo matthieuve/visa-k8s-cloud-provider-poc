@@ -28,7 +28,7 @@ SHELL ["/bin/bash", "-c"]
 COPY requirements.txt /django/app/requirements.txt
 
 RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="/usr/local" sh
-RUN source /usr/local/env
+RUN . /usr/local/env
 
 COPY requirements.txt /django/app/requirements.txt
 
