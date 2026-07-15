@@ -1,6 +1,7 @@
 variables:
   BRANCH_TO_INCLUDE: "maxiv"
   PIPELINES_FF_TOKENIZER: "true"
+  HARBOR_IMAGE_NAME: "visa-k8s-cloud-provider"
  
 
 stages:
