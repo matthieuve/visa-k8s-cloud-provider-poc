@@ -11,7 +11,7 @@ def get_apps_v1_api_client() -> client.AppsV1Api:
     try:
         config.load_kube_config()
     except ConfigException:
-        pass
+        config.load_incluster_config()
     return client.AppsV1Api()
 
 
@@ -21,7 +21,7 @@ def get_core_v1_api_client() -> client.CoreV1Api:
     try:
         config.load_kube_config()
     except ConfigException:
-        pass
+        config.load_incluster_config()
     return client.CoreV1Api()
 
 
