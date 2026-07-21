@@ -65,13 +65,13 @@ RUN groupadd django
 RUN useradd -m django -g django
 
 COPY entrypoint.sh /django/app/entrypoint.sh
-COPY generate_kubeconfig.sh /django/app/generate_kubeconfig.sh
+#COPY generate_kubeconfig.sh /django/app/generate_kubeconfig.sh
 
 RUN chown django:django ./entrypoint.sh
-RUN chown django:django ./generate_kubeconfig.sh
+#RUN chown django:django ./generate_kubeconfig.sh
 
 RUN chmod +x ./entrypoint.sh
-RUN chmod +x ./generate_kubeconfig.sh
+#RUN chmod +x ./generate_kubeconfig.sh
 
 USER django
 

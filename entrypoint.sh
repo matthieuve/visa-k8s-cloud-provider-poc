@@ -1,2 +1,2 @@
-./generate_kubeconfig.sh
+#./generate_kubeconfig.sh
 uwsgi --ini uwsgi.ini
