@@ -19,6 +19,21 @@ imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
 
+# VISA k8s provider config
+config:
+  # Existing secter name holding the provider config in `sso.json` file:
+  # {
+  #   "provider_id": "alba-sso",
+  #   "name": "ALBA SSO",
+  #   "client_id": "",
+  #   "secret": "",
+  #   "settings": {
+  #     "server_url": ""
+  #   }
+  # }
+  # Create secret with: kubectl create secret generic sso-config --from-file=sso.json  -n visa-test-k8s-provider
+  SSOSecret: "sso-config"
+
 # This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
 serviceAccount:
   # Specifies whether a service account should be created.

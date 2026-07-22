@@ -68,6 +68,9 @@ spec:
             - name: settings
               mountPath: /django/app/settings/settings_prod.py
               subPath: settings_prod.py
+            - name: sso-config
+              mountPath: /django/config/sso.json
+              subPath: sso.json
           {{- with .Values.volumeMounts }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -75,6 +78,9 @@ spec:
         - name: settings
           secret:
             secretName: {{ include "visa-k8s-cloud-provider.fullname" . }}-settings
+        - name: sso-config
+          secret:
+            secretName: {{ .Values.config.SSOSecret | required "SSO secret is required. Please set .config.SSOSecret" }}
       {{- with .Values.volumes }}
         {{- toYaml . | nindent 8 }}
       {{- end }}
