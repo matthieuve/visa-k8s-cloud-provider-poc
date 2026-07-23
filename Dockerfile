@@ -2,7 +2,7 @@ FROM python:3.12.6-slim-bookworm
 # NOTE: ARG instruction only is valid for build instructions (not ENTRYPOINT or CMD)
 ARG SETTINGS_FILE
 
-ENV PYTHONBUFFERED 1
+ENV PYTHONUNBUFFERED 1
 WORKDIR /django/app
 
 # Build deps - remove after use
