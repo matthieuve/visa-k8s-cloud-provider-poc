@@ -261,8 +261,8 @@ FORCE_SCRIPT_NAME = '/'
 JWT_DEFAULT_ALGORITHMS_LIST = ['HS512']
 JWT_DEFAULT_OPTS = {'verify_signature': False}
 SESSION_ENGINE = 'mis_template.sso_authentication.session_store'
-CUSTOM_SESSION_ENGINE_SSO_PROVIDER_NAME = 'alba-sso'
-LOGIN_URL = "/alba-sso/login/"
+CUSTOM_SESSION_ENGINE_SSO_PROVIDER_NAME = 'maxiv-sso'
+LOGIN_URL = "/maxiv-sso/login/"
 LOGIN_REDIRECT_URL = '/'
 SESSION_COOKIE_AGE = 60 * 60 * 3  # 3 hours
 SOCIALACCOUNT_LOGIN_ON_GET = True
@@ -270,7 +270,7 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 ACCOUNT_ADAPTER = 'mis_template.sso_authentication.adapters.ALBASSOAccountAdapter'
 SOCIALACCOUNT_ADAPTER = 'mis_template.sso_authentication.adapters.ALBASSOSocialAccountAdapter'
-SSO_PROVIDER_NAME = 'alba-sso'
+SSO_PROVIDER_NAME = 'maxiv-sso'
 SOCIALACCOUNT_PROVIDERS = {
     "openid_connect": {
         "VERIFIED_EMAIL": True,
