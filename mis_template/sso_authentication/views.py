@@ -27,7 +27,7 @@ class LocalSessionSignOutView(LogoutFunctionalityMixin, APIView):
 
 
 def login_redirect_to_keycloak(request):
-    login = reverse('openid_connect_login', kwargs={'provider_id': 'alba-sso'})
+    login = reverse('openid_connect_login', kwargs={'provider_id': 'maxiv-sso'})
     next_page = request.GET.get("next", "/")
     url_params = {
         "process": "login",
