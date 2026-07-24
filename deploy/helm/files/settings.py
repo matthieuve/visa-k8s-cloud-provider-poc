@@ -26,7 +26,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/3.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = '{{ randAlphaNum 50 }}'
+SECRET_KEY = {{ randAlphaNum 50 | quote }}
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -96,10 +96,11 @@ WSGI_APPLICATION = 'settings.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'OPTIONS': {
-            'service': 'db_svc',
-            'passfile': 'pg_pass'
-        },
+        'NAME': '{{ (index .Values.postgresql.databases 0).name }}',
+        'USER': '{{ (index .Values.postgresql.databases 0).userOwner }}',
+        'PASSWORD': os.getenv("PGPASSWORD"),
+        'HOST': '{{ .Release.Name }}-postgresql',
+        'PORT': 5432
     }
 }
 
@@ -247,9 +248,9 @@ VISA_STORAGE_MOUNT_PREFIX = '/investigation-data'
 
 VISA_CLOUD_PROVIDER_USE_STATEFULSET = True
 
-EMAIL_HOST = '{{ .Values.smtp.host }}'
+EMAIL_HOST = '{{ .Values.config.smtp.host }}'
 EMAIL_USE_TLS = False
-EMAIL_PORT = "{{ .Values.smtp.port }}"
+EMAIL_PORT = "{{ .Values.config.smtp.port }}"
 EMAIL_HOST_USER = ''
 EMAIL_HOST_PASSWORD = ''
 
@@ -261,8 +262,8 @@ FORCE_SCRIPT_NAME = '/'
 JWT_DEFAULT_ALGORITHMS_LIST = ['HS512']
 JWT_DEFAULT_OPTS = {'verify_signature': False}
 SESSION_ENGINE = 'mis_template.sso_authentication.session_store'
-CUSTOM_SESSION_ENGINE_SSO_PROVIDER_NAME = 'maxiv'
-LOGIN_URL = "/maxiv/login/"
+CUSTOM_SESSION_ENGINE_SSO_PROVIDER_NAME = 'maxiv-sso'
+LOGIN_URL = "/maxiv-sso/login/"
 LOGIN_REDIRECT_URL = '/'
 SESSION_COOKIE_AGE = 60 * 60 * 3  # 3 hours
 SOCIALACCOUNT_LOGIN_ON_GET = True
@@ -270,7 +271,7 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 ACCOUNT_ADAPTER = 'mis_template.sso_authentication.adapters.ALBASSOAccountAdapter'
 SOCIALACCOUNT_ADAPTER = 'mis_template.sso_authentication.adapters.ALBASSOSocialAccountAdapter'
-SSO_PROVIDER_NAME = 'maxiv'
+SSO_PROVIDER_NAME = 'maxiv-sso'
 SOCIALACCOUNT_PROVIDERS = {
     "openid_connect": {
         "VERIFIED_EMAIL": True,
@@ -284,7 +285,7 @@ if not os.getenv("OIDC_AUTH_DISABLE") == "1":
         data = open(os.path.join(BASE_DIR, '..', 'config', 'sso.json')).read()
         sso_config = json.loads(data)
         SOCIALACCOUNT_PROVIDERS['openid_connect']['APPS'].append(sso_config)
-        SSO_LOGOUT_REDIRECT_URL = f"{sso_config['settings']['server_url']}/protocol/openid-connect/logout?client_id={sso_config['client_id']}&post_logout_redirect_uri={{}}"
+        SSO_LOGOUT_REDIRECT_URL = f"{sso_config['settings']['server_url']}/protocol/openid-connect/logout?client_id={sso_config['client_id']}&post_logout_redirect_uri={{`{{}}`}}"
     except IOError as e:
         logger.error("SSO configuration file not found")
 

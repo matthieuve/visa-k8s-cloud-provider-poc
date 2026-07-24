@@ -1,7 +1,8 @@
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
+kind: Role
 metadata:
   name: {{ include "visa-k8s-cloud-provider.fullname" . }}-role
+  namespace: {{ .Values.config.podNamespace }}
   labels:
     {{- include "visa-k8s-cloud-provider.labels" . | nindent 4 }}
 rules:
@@ -79,14 +80,15 @@ rules:
     - get
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
+kind: RoleBinding
 metadata:
   name: {{ include "visa-k8s-cloud-provider.fullname" . }}
+  namespace: {{ .Values.config.podNamespace }}
   labels:
     {{- include "visa-k8s-cloud-provider.labels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
+  kind: Role
   name: {{ include "visa-k8s-cloud-provider.fullname" . }}-role
 subjects:
   - kind: ServiceAccount

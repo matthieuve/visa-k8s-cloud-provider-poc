@@ -1,0 +1,82 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "visa-k8s-cloud-provider.fullname" . }}-migrate
+  labels:
+    {{- include "visa-k8s-cloud-provider.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install,pre-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: wait-for-postgresql
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+          
+          image: "{{ .Values.waitingDb.image.repository }}:{{ .Values.waitingDb.image.tag }}"
+          imagePullPolicy: {{ .Values.waitingDb.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h $PGHOST -p 5432 -U $PGUSER -d $DBNAME; do
+                echo "Waiting for PostgreSQL..."
+                sleep 10
+              done
+          env:
+            - name: PGHOST
+              value: {{ .Release.Name }}-postgresql
+            - name: DBNAME
+              value: {{ (index .Values.postgresql.databases 0).name }}
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ (index .Values.postgresql.databases 0).name }}.{{ .Release.Name }}-postgresql.credentials.postgresql.acid.zalan.do
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ (index .Values.postgresql.databases 0).name }}.{{ .Release.Name }}-postgresql.credentials.postgresql.acid.zalan.do
+                  key: password
+
+      containers:
+        - name: migrate
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "manage.py", "migrate", "--settings=settings.settings_prod"]
+          volumeMounts:
+            - name: settings
+              mountPath: /django/app/settings/settings.py
+              subPath: settings.py
+            - name: settings
+              mountPath: /django/app/settings/settings_prod.py
+              subPath: settings_prod.py
+            - name: sso-config
+              mountPath: /django/config/sso.json
+              subPath: sso.json
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ (index .Values.postgresql.databases 0).name }}.{{ .Release.Name }}-postgresql.credentials.postgresql.acid.zalan.do
+                  key: password
+      volumes:
+        - name: settings
+          secret:
+            secretName: {{ include "visa-k8s-cloud-provider.fullname" . }}-settings
+        - name: sso-config
+          secret:
+            secretName: {{ .Values.config.SSOSecret }}

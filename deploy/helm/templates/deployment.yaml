@@ -31,27 +31,75 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       initContainers:
-        - name: {{ .Chart.Name }}-init
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+        - name: wait-for-postgresql
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+          
+          image: "{{ .Values.waitingDb.image.repository }}:{{ .Values.waitingDb.image.tag }}"
+          imagePullPolicy: {{ .Values.waitingDb.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h $PGHOST -p 5432 -U $PGUSER -d $DBNAME; do
+                echo "Waiting for PostgreSQL..."
+                sleep 10
+              done
+          env:
+            - name: PGHOST
+              value: {{ .Release.Name }}-postgresql
+            - name: DBNAME
+              value: {{ (index .Values.postgresql.databases 0).name }}
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ (index .Values.postgresql.databases 0).name }}.{{ .Release.Name }}-postgresql.credentials.postgresql.acid.zalan.do
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ (index .Values.postgresql.databases 0).name }}.{{ .Release.Name }}-postgresql.credentials.postgresql.acid.zalan.do
+                  key: password
+
+        - name: visa-k8s-cloud-provider-init
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command:
           - sh
           - -c
           - |
-            python manage.py migrate --settings=settings.settings_prod
             python manage.py collectstatic --settings=settings.settings_prod
+          volumeMounts:
+            - name: settings
+              mountPath: /django/app/settings/settings.py
+              subPath: settings.py
+            - name: settings
+              mountPath: /django/app/settings/settings_prod.py
+              subPath: settings_prod.py
+            - name: sso-config
+              mountPath: /django/config/sso.json
+              subPath: sso.json
+            - name: static
+              mountPath: /django/app/static
           env:
-            - name: 
-
-
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ (index .Values.postgresql.databases 0).name }}.{{ .Release.Name }}-postgresql.credentials.postgresql.acid.zalan.do
+                  key: password
 
       containers:
-        - name: {{ .Chart.Name }}
+        - name: visa-k8s-cloud-provider
           {{- with .Values.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -71,9 +119,18 @@ spec:
             - name: sso-config
               mountPath: /django/config/sso.json
               subPath: sso.json
+            - name: static
+              mountPath: /django/app/static
+              readOnly: true
           {{- with .Values.volumeMounts }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ (index .Values.postgresql.databases 0).name }}.{{ .Release.Name }}-postgresql.credentials.postgresql.acid.zalan.do
+                  key: password
       volumes:
         - name: settings
           secret:
@@ -81,6 +138,8 @@ spec:
         - name: sso-config
           secret:
             secretName: {{ .Values.config.SSOSecret | required "SSO secret is required. Please set .config.SSOSecret" }}
+        - name: static
+          emptyDir: {}
       {{- with .Values.volumes }}
         {{- toYaml . | nindent 8 }}
       {{- end }}

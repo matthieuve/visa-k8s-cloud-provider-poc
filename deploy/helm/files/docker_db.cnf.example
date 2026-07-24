@@ -1,5 +1,0 @@
-[my_service]
-host=visa-k8s-cloud-provider-postgresql
-user=visa-k8s-cloud-provider
-dbname=visa-k8s-cloud-provider
-port=5432
