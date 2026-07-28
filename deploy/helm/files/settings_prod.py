@@ -1,14 +1,14 @@
 from .settings import *
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['{{ join "', '" .Values.config.AllowedHosts }}']
 
-CSRF_TRUSTED_ORIGINS = ['https://visa-*.maxiv.lu.se', 'http://visa-*.maxiv.lu.se']
+CSRF_TRUSTED_ORIGINS = ['{{ join "', '" .Values.config.CSRFTrustedOrigins }}']
 
 #FORCE_SCRIPT_NAME = "/vws/acp/"
 #LOGIN_URL = f"/vws/acp{LOGIN_URL}"
 DJANGO_ENV = 'PROD'
 STATIC_URL = "/static/"
-LOGIN_REDIRECT_URL = f"https://{{ .Values.config.url }}/"
+LOGIN_REDIRECT_URL = {{ include "visa-k8s-cloud-provider.url" . | quote }}
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 
@@ -20,6 +20,6 @@ VISA_IMAGE_PULL_SECRET_NAME = None
 VISA_IMAGE_PULL_SECRET_NAMESPACE = None
 
 # PUBLIC KEY SETTINGS
-VISA_PUBLIC_KEY_NAME = 'prod-pam-key'
+VISA_PUBLIC_KEY_NAME = {{ .Values.config.pamKeyConfigMap | default "prod-pam-key" | quote }}
 VISA_PUBLIC_KEY_FILENAME = 'public.key'
 VISA_PUBLIC_KEY_MOUNT_PATH = '/etc/visa/'

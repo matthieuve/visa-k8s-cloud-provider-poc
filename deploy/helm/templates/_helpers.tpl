@@ -62,6 +62,19 @@ Create the name of the service account to use
 {{- end }}
 
 {{/*
+Return the application URL.
+Uses the first ingress host when ingress is enabled,
+otherwise constructs a cluster-local service URL.
+*/}}
+{{- define "visa-k8s-cloud-provider.url" -}}
+{{- if .Values.ingress.enabled -}}
+https://{{ (index .Values.ingress.hosts 0).host }}
+{{- else -}}
+http://{{ include "visa-k8s-cloud-provider.fullname" . }}:{{ .Values.service.port }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Return the VISA database host.
 Uses the MaxIV PostgreSQL expected Service name,
 otherwise falls back to postgresql.host.
