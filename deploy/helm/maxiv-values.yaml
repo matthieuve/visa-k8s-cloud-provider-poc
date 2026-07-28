@@ -11,12 +11,20 @@ image:
 
 # VISA k8s provider config
 config:
+  debug: true
+  SSOSecret: "sso-config"
+  SSOProviderName: "maxiv-sso"
   CSRFTrustedOrigins:
     - https://visa-*.maxiv.lu.se
     - http://visa-*.maxiv.lu.se
   podNamespace: "visa-test-k8s-provider-instances"
   smtp:
+    enabled: true
     host: smtp.maxiv.lu.se
+  # instance settings
+  instance:
+    storageClassName: "ceph-block"
+    timezone: "Europe/Copenhaguen"
 
 securityContext: {}
   # capabilities:

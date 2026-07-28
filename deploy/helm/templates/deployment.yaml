@@ -76,17 +76,24 @@ spec:
             python manage.py collectstatic --settings=settings.settings_prod
           volumeMounts:
             - name: settings
-              mountPath: /django/app/settings/settings.py
-              subPath: settings.py
-            - name: settings
               mountPath: /django/app/settings/settings_prod.py
               subPath: settings_prod.py
             - name: sso-config
               mountPath: /django/config/sso.json
               subPath: sso.json
+            {{- if and .Values.config.smtp.enabled .Values.config.smtp.credentialsSecret }}
+            - name: email-config
+              mountPath: /django/config/email.json
+              subPath: email.json
+            {{- end }}
             - name: static
               mountPath: /django/app/static
           env:
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "visa-k8s-cloud-provider.fullname" . }}-django
+                  key: "key"
             - name: PGUSER
               valueFrom:
                 secretKeyRef:
@@ -116,9 +123,6 @@ spec:
           {{- end }}
           volumeMounts:
             - name: settings
-              mountPath: /django/app/settings/settings.py
-              subPath: settings.py
-            - name: settings
               mountPath: /django/app/settings/settings_prod.py
               subPath: settings_prod.py
             - name: sso-config
@@ -131,6 +135,11 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           env:
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "visa-k8s-cloud-provider.fullname" . }}-django
+                  key: "key"
             - name: PGUSER
               valueFrom:
                 secretKeyRef:
@@ -148,6 +157,11 @@ spec:
         - name: sso-config
           secret:
             secretName: {{ .Values.config.SSOSecret | required "SSO secret is required. Please set .config.SSOSecret" }}
+        {{- if and .Values.config.smtp.enabled .Values.config.smtp.credentialsSecret }}
+        - name: email-config
+          secret:
+            secretName: {{ .Values.config.smtp.credentialsSecret }}
+        {{- end }}
         - name: static
           emptyDir: {}
       {{- with .Values.volumes }}

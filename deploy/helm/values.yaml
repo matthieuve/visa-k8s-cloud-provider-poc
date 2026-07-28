@@ -27,6 +27,7 @@ fullnameOverride: ""
 
 # VISA k8s provider config
 config:
+  debug: false
   # Existing secret name holding the provider config in `sso.json` file:
   # {
   #   "provider_id": "alba-sso",
@@ -39,6 +40,7 @@ config:
   # }
   # Create secret with: kubectl create secret generic sso-config --from-file=sso.json  -n visa-test-k8s-provider
   SSOSecret: "sso-config"
+  SSOProviderName: "oidc"
   # Web security
   CSRFTrustedOrigins:
    - "*"
@@ -50,8 +52,17 @@ config:
   pamKeyConfigMap: "prod-pam-key"
   # SMTP endpoint
   smtp:
-    host: "smtp.example.org"
+    enabled: false
+    tls: false
+    host: ""
     port: 25
+    # Existing secret name holding the provider config in `email.json` file:
+    credentialsSecret: ""
+  # instance settings
+  instance:
+    namePrefix: "visa-instance-"
+    storageClassName: ""
+    timezone: "Europe/Madrid"
 
 # This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
 serviceAccount:
@@ -154,7 +165,7 @@ postgresql:
 # Zalando PGO PostgreSQL cluster CRD along with other resources like 
 # NetworkPolicies will be provisioned.
 maxiv-postgresql:
-  enabled: true
+  enabled: false
   replicas: 2
   pinVersion: 17
   kubernetesClusterName: ""
