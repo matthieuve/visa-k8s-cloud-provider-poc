@@ -135,6 +135,16 @@ volumeMounts: []
   #   readOnly: true
 
 postgresql:
+  # Database host
+  host: ""
+  # Database name
+  database: visa
+  # Secret name holding datanase credentials.
+  # Secret should have "username" and "password" keys.
+  existingSecret: ""
+
+maxiv-postgresql:
+  enabled: true
   replicas: 2
   pinVersion: 17
   kubernetesClusterName: "rancher-openaccess"

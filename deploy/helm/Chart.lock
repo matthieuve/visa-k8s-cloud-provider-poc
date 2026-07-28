@@ -1,6 +1,0 @@
-dependencies:
-- name: postgresql-zalando-cluster
-  repository: oci://harbor.maxiv.lu.se/ha-databases/charts
-  version: 0.4.8
-digest: sha256:a6721cc7827829b5c84c105dd603441c8d0d7055a8c00b50eed2d86a809968b4
-generated: "2026-07-17T09:56:43.813012429+02:00"

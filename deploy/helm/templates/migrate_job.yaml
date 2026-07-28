@@ -38,18 +38,18 @@ spec:
               done
           env:
             - name: PGHOST
-              value: {{ .Release.Name }}-postgresql
+              value: {{ include "visa-k8s-cloud-provider.databaseHost" . | quote }}
             - name: DBNAME
-              value: {{ (index .Values.postgresql.databases 0).name }}
+              value: {{ include "visa-k8s-cloud-provider.databaseName" . | quote }}
             - name: PGUSER
               valueFrom:
                 secretKeyRef:
-                  name: {{ (index .Values.postgresql.databases 0).name }}.{{ .Release.Name }}-postgresql.credentials.postgresql.acid.zalan.do
+                  name: {{ include "visa-k8s-cloud-provider.postgresqlSecretName" . }}
                   key: username
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ (index .Values.postgresql.databases 0).name }}.{{ .Release.Name }}-postgresql.credentials.postgresql.acid.zalan.do
+                  name: {{ include "visa-k8s-cloud-provider.postgresqlSecretName" . }}
                   key: password
 
       containers:
@@ -68,10 +68,15 @@ spec:
               mountPath: /django/config/sso.json
               subPath: sso.json
           env:
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "visa-k8s-cloud-provider.postgresqlSecretName" . }}
+                  key: username
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ (index .Values.postgresql.databases 0).name }}.{{ .Release.Name }}-postgresql.credentials.postgresql.acid.zalan.do
+                  name: {{ include "visa-k8s-cloud-provider.postgresqlSecretName" . }}
                   key: password
       volumes:
         - name: settings

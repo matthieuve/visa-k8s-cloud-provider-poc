@@ -29,5 +29,6 @@ dependencies:
     tags:
       - postgresql
       - database
-    alias: postgresql
+    alias: maxiv-postgresql
+    condition: maxiv-postgresql.enabled
     repository: "oci://harbor.maxiv.lu.se/ha-databases/charts" 

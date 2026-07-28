@@ -60,3 +60,42 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Return the VISA database host.
+Uses the MaxIV PostgreSQL expected Service name,
+otherwise falls back to postgresql.host.
+*/}}
+{{- define "visa-k8s-cloud-provider.databaseHost" -}}
+{{- if (index .Values "maxiv-postgresql").enabled -}}
+{{- printf "%s-postgresql" .Release.Name -}}
+{{- else -}}
+{{- .Values.postgresql.host | required "postgresql.host should be defined" -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Return the VISA database name.
+Uses the MaxIV PostgreSQL database name when enabled,
+otherwise falls back to postgresql.database.
+*/}}
+{{- define "visa-k8s-cloud-provider.databaseName" -}}
+{{- if (index .Values "maxiv-postgresql").enabled -}}
+{{- (index (index .Values "maxiv-postgresql").databases 0).name -}}
+{{- else -}}
+{{- .Values.postgresql.database | default "visa" -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Return the PostgreSQL credentials secret name.
+Uses the MaxIV (Zalando PGO) secret naming convention when enabled,
+otherwise falls back to postgresql.existingSecret.
+*/}}
+{{- define "visa-k8s-cloud-provider.postgresqlSecretName" -}}
+{{- if (index .Values "maxiv-postgresql").enabled -}}
+{{- printf "%s.%s-postgresql.credentials.postgresql.acid.zalan.do" (include "visa-k8s-cloud-provider.databaseName" .) .Release.Name -}}
+{{- else -}}
+{{- .Values.postgresql.existingSecret | required "postgresql.existingSecret should be defined" -}}
+{{- end -}}
+{{- end -}}

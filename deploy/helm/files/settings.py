@@ -96,10 +96,10 @@ WSGI_APPLICATION = 'settings.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': '{{ (index .Values.postgresql.databases 0).name }}',
-        'USER': '{{ (index .Values.postgresql.databases 0).userOwner }}',
+        'NAME': '{{ include "visa-k8s-cloud-provider.databaseName" . }}',
+        'USER': os.getenv("PGUSER"),
         'PASSWORD': os.getenv("PGPASSWORD"),
-        'HOST': '{{ .Release.Name }}-postgresql',
+        'HOST': '{{ include "visa-k8s-cloud-provider.databaseHost" . }}',
         'PORT': 5432
     }
 }
