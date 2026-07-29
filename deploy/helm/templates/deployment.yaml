@@ -67,7 +67,7 @@ spec:
                   key: password
 
         - name: visa-k8s-cloud-provider-init
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command:
           - sh
@@ -111,7 +111,7 @@ spec:
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -125,6 +125,9 @@ spec:
             - name: settings
               mountPath: /django/app/settings/settings_prod.py
               subPath: settings_prod.py
+            - name: settings
+              mountPath: /django/app/uwsgi.ini
+              subPath: uwsgi.ini
             - name: sso-config
               mountPath: /django/config/sso.json
               subPath: sso.json
