@@ -1,0 +1,169 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "visa-k8s-cloud-provider.fullname" . }}
+  labels:
+    {{- include "visa-k8s-cloud-provider.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "visa-k8s-cloud-provider.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "visa-k8s-cloud-provider.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "visa-k8s-cloud-provider.serviceAccountName" . }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: wait-for-postgresql
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+          
+          image: "{{ .Values.waitingDb.image.repository }}:{{ .Values.waitingDb.image.tag }}"
+          imagePullPolicy: {{ .Values.waitingDb.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h $PGHOST -p 5432 -U $PGUSER -d $DBNAME; do
+                echo "Waiting for PostgreSQL..."
+                sleep 10
+              done
+          env:
+            - name: PGHOST
+              value: {{ include "visa-k8s-cloud-provider.databaseHost" . | quote }}
+            - name: DBNAME
+              value: {{ include "visa-k8s-cloud-provider.databaseName" . | quote }}
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "visa-k8s-cloud-provider.postgresqlSecretName" . }}
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "visa-k8s-cloud-provider.postgresqlSecretName" . }}
+                  key: password
+
+        - name: visa-k8s-cloud-provider-init
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+          - sh
+          - -c
+          - |
+            python manage.py collectstatic --settings=settings.settings_prod
+          volumeMounts:
+            - name: settings
+              mountPath: /django/app/settings/settings_prod.py
+              subPath: settings_prod.py
+            - name: sso-config
+              mountPath: /django/config/sso.json
+              subPath: sso.json
+            {{- if and .Values.config.smtp.enabled .Values.config.smtp.credentialsSecret }}
+            - name: email-config
+              mountPath: /django/config/email.json
+              subPath: email.json
+            {{- end }}
+            - name: static
+              mountPath: /django/app/static
+          env:
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "visa-k8s-cloud-provider.fullname" . }}-django
+                  key: "key"
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "visa-k8s-cloud-provider.postgresqlSecretName" . }}
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "visa-k8s-cloud-provider.postgresqlSecretName" . }}
+                  key: password
+
+      containers:
+        - name: visa-k8s-cloud-provider
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+              protocol: TCP
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: settings
+              mountPath: /django/app/settings/settings_prod.py
+              subPath: settings_prod.py
+            - name: sso-config
+              mountPath: /django/config/sso.json
+              subPath: sso.json
+            - name: static
+              mountPath: /django/app/static
+              readOnly: true
+          {{- with .Values.volumeMounts }}
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          env:
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "visa-k8s-cloud-provider.fullname" . }}-django
+                  key: "key"
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "visa-k8s-cloud-provider.postgresqlSecretName" . }}
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "visa-k8s-cloud-provider.postgresqlSecretName" . }}
+                  key: password
+      volumes:
+        - name: settings
+          secret:
+            secretName: {{ include "visa-k8s-cloud-provider.fullname" . }}-settings
+        - name: sso-config
+          secret:
+            secretName: {{ .Values.config.SSOSecret | required "SSO secret is required. Please set .config.SSOSecret" }}
+        {{- if and .Values.config.smtp.enabled .Values.config.smtp.credentialsSecret }}
+        - name: email-config
+          secret:
+            secretName: {{ .Values.config.smtp.credentialsSecret }}
+        {{- end }}
+        - name: static
+          emptyDir: {}
+      {{- with .Values.volumes }}
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
