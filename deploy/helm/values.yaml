@@ -62,6 +62,9 @@ config:
   instance:
     namePrefix: "visa-instance-"
     storageClassName: ""
+    storageMountPrefix: "/investigation-data"
+    storageMountPath: "/persistence"
+    storageAccessMode: "ReadWriteOnce"
     timezone: "Europe/Madrid"
 
 # This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/

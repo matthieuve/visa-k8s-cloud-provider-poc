@@ -45,7 +45,11 @@ VISA_PUBLIC_KEY_MOUNT_PATH = '/etc/visa/'
 # INSTANCE
 VISA_INSTANCE_NAME_PREFIX = {{ .Values.config.instance.namePrefix | quote }}
 VISA_INSTANCE_DEFAULT_TIMEZONE = {{ .Values.config.instance.timezone | quote }}
+
 VISA_INSTANCE_PERSISTENCE_STORAGE_CLASS = {{ .Values.config.instance.storageClassName | quote }}
+VISA_INSTANCE_PERSISTENCE_ACCESS_MODE = {{ .Values.config.instance.storageAccessMode | default "ReadWriteOnce" | quote }}
+VISA_INSTANCE_PERSISTENCE_MOUNT_PATH = {{ .Values.config.instance.storageMountPath | default "/persistence" | quote }}
+VISA_STORAGE_MOUNT_PREFIX = {{ .Values.config.instance.storageMountPrefix | default "/investigation-data" | quote }}
 
 # SSO
 CUSTOM_SESSION_ENGINE_SSO_PROVIDER_NAME = {{ .Values.config.SSOProviderName | quote }}
