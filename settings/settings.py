@@ -95,10 +95,10 @@ WSGI_APPLICATION = 'settings.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
+        'ENGINE': 'django.db.backends.mysql',
+        'STORAGE_ENGINE': 'INNODB',
         'OPTIONS': {
-            'service': 'db_svc',
-            'passfile': 'pg_pass'
+            'read_default_file': os.path.join(BASE_DIR, '..', 'config', 'database', 'my.cnf'),
         },
     }
 }
@@ -230,7 +230,7 @@ REST_FRAMEWORK = {
 # API KEY SETTINGS
 API_KEY_CUSTOM_HEADER = 'HTTP_X_AUTH_TOKEN'
 
-VISA_INSTANCE_NAME_PREFIX = "visa-instance-"
+VISA_INSTANCE_NAME_PREFIX = "acp-"
 
 # PUBLIC KEY SETTINGS
 VISA_PUBLIC_KEY_NAME = 'pam-key'
@@ -238,20 +238,25 @@ VISA_PUBLIC_KEY_FILENAME = 'public.key'
 VISA_PUBLIC_KEY_MOUNT_PATH = '/etc/visa/'
 
 VISA_INSTANCE_SUDOERS_SECURITY_GROUPS = "INSTANCE_SUDOERS"
-VISA_INSTANCE_DEFAULT_TIMEZONE = 'Europe/Copenhaguen'
+VISA_INSTANCE_DEFAULT_TIMEZONE = 'Europe/Madrid'
 
 VISA_INSTANCE_PERSISTENCE_ACCESS_MODE = 'ReadWriteMany'
-VISA_INSTANCE_PERSISTENCE_STORAGE_CLASS = 'ceph-block'
+VISA_INSTANCE_PERSISTENCE_STORAGE_CLASS = 'affnas-csi'
 VISA_INSTANCE_PERSISTENCE_MOUNT_PATH = '/persistence'
 VISA_STORAGE_MOUNT_PREFIX = '/investigation-data'
 
 VISA_CLOUD_PROVIDER_USE_STATEFULSET = True
 
-EMAIL_HOST = 'smtp.maxiv.lu.se'
-EMAIL_USE_TLS = False
+EMAIL_HOST = '<<USE_YOUR_OWN>>'
+EMAIL_USE_TLS = True
 EMAIL_PORT = 25
-EMAIL_HOST_USER = ''
-EMAIL_HOST_PASSWORD = ''
+try:
+    with open(os.path.join(BASE_DIR, '..', 'config', 'email.json')) as email_conf_file:
+        email_credentials = json.load(email_conf_file)
+        EMAIL_HOST_USER = email_credentials['user']
+        EMAIL_HOST_PASSWORD = email_credentials['password']
+except Exception as e:
+    logger.error(e)
 
 EMAIL_NOTIFICATIONS = True
 
@@ -261,8 +266,8 @@ FORCE_SCRIPT_NAME = '/'
 JWT_DEFAULT_ALGORITHMS_LIST = ['HS512']
 JWT_DEFAULT_OPTS = {'verify_signature': False}
 SESSION_ENGINE = 'mis_template.sso_authentication.session_store'
-CUSTOM_SESSION_ENGINE_SSO_PROVIDER_NAME = 'maxiv-sso'
-LOGIN_URL = "/maxiv-sso/login/"
+CUSTOM_SESSION_ENGINE_SSO_PROVIDER_NAME = 'alba-sso'
+LOGIN_URL = "/alba-sso/login/"
 LOGIN_REDIRECT_URL = '/'
 SESSION_COOKIE_AGE = 60 * 60 * 3  # 3 hours
 SOCIALACCOUNT_LOGIN_ON_GET = True
@@ -270,7 +275,7 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 ACCOUNT_ADAPTER = 'mis_template.sso_authentication.adapters.ALBASSOAccountAdapter'
 SOCIALACCOUNT_ADAPTER = 'mis_template.sso_authentication.adapters.ALBASSOSocialAccountAdapter'
-SSO_PROVIDER_NAME = 'maxiv-sso'
+SSO_PROVIDER_NAME = 'alba-sso'
 SOCIALACCOUNT_PROVIDERS = {
     "openid_connect": {
         "VERIFIED_EMAIL": True,

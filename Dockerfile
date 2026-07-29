@@ -2,7 +2,7 @@ FROM python:3.12.6-slim-bookworm
 # NOTE: ARG instruction only is valid for build instructions (not ENTRYPOINT or CMD)
 ARG SETTINGS_FILE
 
-ENV PYTHONUNBUFFERED 1
+ENV PYTHONBUFFERED 1
 WORKDIR /django/app
 
 # Build deps - remove after use
@@ -23,12 +23,12 @@ RUN apt-get update && apt-get install -y \
 SHELL ["/bin/bash", "-c"]
 
 # Set minimum TLS version to 1.0 so that it is insecure and connection with Alba SMTP server can be established
-#RUN sed -i 's/TLSv1.2/TLSv1.0/g' /etc/ssl/openssl.cnf
+RUN sed -i 's/TLSv1.2/TLSv1.0/g' /etc/ssl/openssl.cnf
 
 COPY requirements.txt /django/app/requirements.txt
 
 RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="/usr/local" sh
-RUN . /usr/local/env
+RUN source /usr/local/env
 
 COPY requirements.txt /django/app/requirements.txt
 
@@ -46,18 +46,18 @@ COPY . /django/app
 
 # Logs and DB conf
 RUN mkdir /django/logs && mkdir -p /django/config/database
-#COPY ./docker_db.cnf /django/config/database/my.cnf
-#RUN chown 300 /django/config/database/my.cnf
+COPY ./docker_db.cnf /django/config/database/my.cnf
+RUN chown 300 /django/config/database/my.cnf
 
 # Email conf
-#COPY ./email.json /django/config/email.json
+COPY ./email.json /django/config/email.json
 
 # SSO conf
-#COPY ./sso.json /django/config/sso.json
+COPY ./sso.json /django/config/sso.json
 
 # Migrate schema and collect statics
-#RUN python manage.py migrate --settings=$SETTINGS_FILE
-#RUN python manage.py collectstatic --settings=$SETTINGS_FILE
+RUN python manage.py migrate --settings=$SETTINGS_FILE
+RUN python manage.py collectstatic --settings=$SETTINGS_FILE
 
 COPY ./uwsgi.ini /django/app/uwsgi.ini
 
@@ -65,13 +65,13 @@ RUN groupadd django
 RUN useradd -m django -g django
 
 COPY entrypoint.sh /django/app/entrypoint.sh
-#COPY generate_kubeconfig.sh /django/app/generate_kubeconfig.sh
+COPY generate_kubeconfig.sh /django/app/generate_kubeconfig.sh
 
 RUN chown django:django ./entrypoint.sh
-#RUN chown django:django ./generate_kubeconfig.sh
+RUN chown django:django ./generate_kubeconfig.sh
 
 RUN chmod +x ./entrypoint.sh
-#RUN chmod +x ./generate_kubeconfig.sh
+RUN chmod +x ./generate_kubeconfig.sh
 
 USER django
 
