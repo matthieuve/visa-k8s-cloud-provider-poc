@@ -9,6 +9,8 @@ stages:
 
 build-image:
   stage: Build Images
+  variables:
+    DOCKERFILE_NAME: "Dockerfile.helm"
   trigger:
     strategy: depend
     include:

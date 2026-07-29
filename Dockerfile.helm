@@ -1,0 +1,51 @@
+FROM python:3.12.6-slim-bookworm
+
+ENV PYTHONUNBUFFERED 1
+WORKDIR /django/app
+
+# Build deps - remove after use
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    libmariadbclient-dev-compat \
+    make \
+    curl \
+    gcc \
+    musl-dev \
+    libffi-dev \
+    build-essential \
+    libldap2-dev \
+    libsasl2-dev \
+    libssl-dev \
+    bash
+
+SHELL ["/bin/bash", "-c"]
+
+COPY requirements.txt /django/app/requirements.txt
+
+RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="/usr/local" sh
+RUN . /usr/local/env
+
+COPY requirements.txt /django/app/requirements.txt
+
+#RUN uv pip install -r requirements.txt --system  --python-preference only-system
+#RUN uv pip install uwsgi --system --python-preference only-system
+
+RUN pip install -r requirements.txt
+RUN pip install uwsgi
+
+# Clean build deps
+RUN apt-get -y --allow-remove-essential remove make gcc musl-dev libffi-dev && rm -rf ~/.cache/pip
+
+COPY . /django/app
+
+# Logs and DB dirs
+RUN mkdir /django/logs && mkdir -p /django/config/database
+
+COPY ./uwsgi.ini /django/app/uwsgi.ini
+
+RUN groupadd django && useradd -m django -g django
+USER django
+
+# Serve app
+EXPOSE 3000
+CMD uwsgi --ini uwsgi.ini
