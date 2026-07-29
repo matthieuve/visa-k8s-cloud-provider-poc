@@ -59,9 +59,6 @@ spec:
           command: ["python", "manage.py", "migrate", "--settings=settings.settings_prod"]
           volumeMounts:
             - name: settings
-              mountPath: /django/app/settings/settings.py
-              subPath: settings.py
-            - name: settings
               mountPath: /django/app/settings/settings_prod.py
               subPath: settings_prod.py
             - name: sso-config
