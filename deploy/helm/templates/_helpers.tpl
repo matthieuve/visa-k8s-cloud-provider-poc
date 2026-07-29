@@ -54,11 +54,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 Create the name of the service account to use
 */}}
 {{- define "visa-k8s-cloud-provider.serviceAccountName" -}}
-{{- if .Values.serviceAccount.create }}
 {{- default (include "visa-k8s-cloud-provider.fullname" .) .Values.serviceAccount.name }}
-{{- else }}
-{{- default "default" .Values.serviceAccount.name }}
-{{- end }}
 {{- end }}
 
 {{/*
@@ -81,7 +77,7 @@ otherwise falls back to postgresql.host.
 */}}
 {{- define "visa-k8s-cloud-provider.databaseHost" -}}
 {{- if (index .Values "maxiv-postgresql").enabled -}}
-{{- printf "%s-postgresql" .Release.Name -}}
+{{- printf "%s-maxiv-postgresql" .Release.Name -}}
 {{- else -}}
 {{- .Values.postgresql.host | required "postgresql.host should be defined" -}}
 {{- end -}}
@@ -107,7 +103,7 @@ otherwise falls back to postgresql.existingSecret.
 */}}
 {{- define "visa-k8s-cloud-provider.postgresqlSecretName" -}}
 {{- if (index .Values "maxiv-postgresql").enabled -}}
-{{- printf "%s.%s-postgresql.credentials.postgresql.acid.zalan.do" (include "visa-k8s-cloud-provider.databaseName" .) .Release.Name -}}
+{{- printf "%s.%s-maxiv-postgresql.credentials.postgresql.acid.zalan.do" (include "visa-k8s-cloud-provider.databaseName" .) .Release.Name -}}
 {{- else -}}
 {{- .Values.postgresql.existingSecret | required "postgresql.existingSecret should be defined" -}}
 {{- end -}}
