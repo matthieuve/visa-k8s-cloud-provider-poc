@@ -26,14 +26,6 @@ config:
     storageClassName: "ceph-block"
     timezone: "Europe/Copenhaguen"
 
-securityContext: {}
-  # capabilities:
-  #   drop:
-  #   - ALL
-  # readOnlyRootFilesystem: true
-  # runAsNonRoot: true
-  # runAsUser: 1000
-
 ingress:
   enabled: true
   hosts:
