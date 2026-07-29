@@ -131,6 +131,8 @@ spec:
             - name: static
               mountPath: /django/app/static
               readOnly: true
+            - name: tmp
+              mountPath: /tmp
           {{- with .Values.volumeMounts }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -163,6 +165,8 @@ spec:
             secretName: {{ .Values.config.smtp.credentialsSecret }}
         {{- end }}
         - name: static
+          emptyDir: {}
+        - name: tmp
           emptyDir: {}
       {{- with .Values.volumes }}
         {{- toYaml . | nindent 8 }}
